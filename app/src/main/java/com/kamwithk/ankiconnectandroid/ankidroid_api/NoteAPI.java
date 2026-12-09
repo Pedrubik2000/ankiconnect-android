@@ -95,6 +95,10 @@ public class NoteAPI {
         }
     }
 
+    public void deleteNotes(List<Long> noteIds) {
+        for (long id : noteIds) resolver.delete(Uri.withAppendedPath(FlashCardsContract.Note.CONTENT_URI, Long.toString(id)), null, null);
+    }
+
     public ArrayList<Long> findNotes(String query) {
         ArrayList<Long> noteIds = new ArrayList<>();
 
