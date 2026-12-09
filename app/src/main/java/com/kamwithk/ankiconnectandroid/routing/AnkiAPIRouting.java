@@ -60,6 +60,13 @@ public class AnkiAPIRouting {
                 return Parser.gson.toJson(integratedAPI.cardAPI.findCards(Parser.getNoteQuery(raw_json)));
             case "cardsInfo":
                 return Parser.gson.toJson(integratedAPI.cardAPI.cardsInfo(Parser.getCardIds(raw_json)));
+            case "deleteNotes":
+                integratedAPI.noteAPI.deleteNotes(Parser.getNoteIds(raw_json));
+                return "null";
+            case "getDecks":
+                return Parser.gson.toJson(integratedAPI.cardAPI.getDecks(Parser.getCardIds(raw_json)));
+            case "cardsToNotes":
+                return Parser.gson.toJson(integratedAPI.cardAPI.cardsToNotes(Parser.getCardIds(raw_json)));
             case "findNotes":
                 return findNotes(raw_json);
             case "guiBrowse":

@@ -71,6 +71,20 @@ public class CardAPI {
         return cards;
     }
 
+    public Map<String, List<Long>> getDecks(List<Long> cardIds) throws Exception {
+        Map<String, List<Long>> decks = new java.util.LinkedHashMap<>();
+        for (CardInfo card : cardsInfo(cardIds)) {
+            decks.computeIfAbsent(card.deckName, k -> new ArrayList<>()).add(card.cardId);
+        }
+        return decks;
+    }
+
+    public List<Long> cardsToNotes(List<Long> cardIds) throws Exception {
+        LinkedHashSet<Long> notes = new LinkedHashSet<>();
+        for (CardInfo card : cardsInfo(cardIds)) notes.add(card.note);
+        return new ArrayList<>(notes);
+    }
+
     private void readCards(List<Long> cardIds, Map<Long, CardInfo> found) {
         String query = "cid:" + TextUtils.join(",", cardIds);
         try (Cursor cursor = resolver.query(FlashCardsContract.Card.CONTENT_URI, CARD_INFO_PROJECTION, query, null, null)) {
