@@ -89,16 +89,20 @@ public class AnkiAPIRouting {
 
                 for (JsonElement jsonElement : actions) {
                     int version = Parser.get_version(jsonElement.getAsJsonObject(), 4);
-                    String routeResult = findRoute(jsonElement.getAsJsonObject());
-
-                    JsonElement routeResultJson = JsonParser.parseString(routeResult);
-                    JsonElement response = formatSuccessReply(routeResultJson, version);
-                    results.add(response);
+                    try {
+                        JsonElement routeResultJson = JsonParser.parseString(findRoute(jsonElement.getAsJsonObject()));
+                        results.add(formatSuccessReply(routeResultJson, version));
+                    } catch (Exception e) {
+                        JsonObject failed = new JsonObject();
+                        failed.add("result", null);
+                        failed.addProperty("error", String.valueOf(e.getMessage()));
+                        results.add(failed);
+                    }
                 }
 
                 return Parser.gson.toJson(results);
             default:
-                return default_version();
+                throw new Exception("unsupported action: " + Parser.get_action(raw_json));
         }
     }
     /* taken from anki-connect's web.py: format_success_reply */
@@ -150,10 +154,6 @@ public class AnkiAPIRouting {
 
     private String version() {
         return "6";
-    }
-
-    private String default_version() {
-        return "AnkiConnect v.6";
     }
 
     private String deckNames() throws Exception {
