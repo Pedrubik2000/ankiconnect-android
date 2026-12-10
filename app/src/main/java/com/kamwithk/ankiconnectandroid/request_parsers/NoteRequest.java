@@ -65,6 +65,8 @@ public class NoteRequest {
 
     private final NoteOptions options;
 
+    private JsonObject fields;
+
     public NoteRequest(String fieldName, String fieldValue, String modelName, String deckName, List<String> tags, NoteOptions options) {
         this.fieldName = fieldName;
         this.fieldValue = fieldValue;
@@ -80,6 +82,11 @@ public class NoteRequest {
 
     public String getFieldValue() {
         return fieldValue;
+    }
+
+    public String getFieldValue(String name) {
+        if (fields == null) return fieldValue;
+        return fields.has(name) && fields.get(name).isJsonPrimitive() ? fields.get(name).getAsString() : "";
     }
 
     public String getModelName() {
@@ -122,12 +129,14 @@ public class NoteRequest {
             options = readNoteOptions(noteObject.get("options").getAsJsonObject());
         }
 
-        return new NoteRequest(field,
+        NoteRequest request = new NoteRequest(field,
                 value,
                 modelName,
                 deckName,
                 tagList,
                 options);
+        request.fields = fieldsObject;
+        return request;
     }
 
     @NonNull

@@ -99,9 +99,15 @@ public class IntegratedAPI {
             }
         }
 
+        Map<String, Long> modelIds = modelAPI.modelNamesAndIds(0);
+        Map<String, String> firstFields = new java.util.HashMap<>();
         for (NoteRequest note : notesToTest) {
-            String key = note.getFieldValue();
-            checksums.add(Utility.getFieldChecksum(key));
+            String first = firstFields.computeIfAbsent(note.getModelName(), name -> {
+                Long id = modelIds.get(name);
+                String[] names = id == null ? null : modelAPI.modelFieldNames(id);
+                return names == null || names.length == 0 ? null : names[0];
+            });
+            checksums.add(Utility.getFieldChecksum(first == null ? note.getFieldValue() : note.getFieldValue(first)));
         }
 
         // If duplicates are allowed, just need to see if they are valid notes (checksum != 0)
